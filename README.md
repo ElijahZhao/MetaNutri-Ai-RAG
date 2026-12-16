@@ -6,7 +6,7 @@
 
 # 🥗 Nutri-RAG
 
-**Health-diet question answering via retrieval-augmented generation (RAG)** — an independent research repository in the MetaNutri ecosystem.
+**Health-diet question answering via retrieval-augmented generation (RAG)**, an independent research repository in the MetaNutri ecosystem.
 
 [![DOI](https://img.shields.io/badge/DOI-10.21203%2Frs.3.rs--11565315%2Fv1-0ea5e9?style=for-the-badge)](https://doi.org/10.21203/rs.3.rs-11565315/v1)
 [![Online Demo](https://img.shields.io/badge/Streamlit-Online%20Demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://metanutri-ai-rag-question-answering.streamlit.app/)
@@ -18,23 +18,22 @@
 
 </div>
 
-**Nutri-RAG** answers health-diet questions grounded in official Chinese nutrition data: the *China Food Composition Tables* (325 foods × 32 nutrients) and the *Dietary Guidelines for Chinese Residents (2022)* (8 principles plus detailed practice sections) — **344 knowledge chunks** in total. It is also where the **NutriQA** benchmark (200 traceable questions across three commercial models) was built.
+**Nutri-RAG** answers health-diet questions from official Chinese nutrition data: the *China Food Composition Tables* (325 foods × 32 nutrients) and the *Dietary Guidelines for Chinese Residents (2022)* (8 principles plus detailed practice sections), 344 knowledge chunks in total. The **NutriQA** benchmark (200 traceable questions, three commercial models) was built here as well.
 
 ## ✨ Highlights
 
-- **Balanced two-path retrieval.** Food chunks and guideline chunks are retrieved separately with equal quota, so guideline recommendations are never crowded out by the 325 food chunks.
-- **Citation-grounded answers.** Every key claim carries a `[n]` reference to its source chunk, making the answer traceable and checkable.
-- **A real benchmark, not a demo.** The NutriQA 200-item set (composition 60 / guideline 50 / special 50 / refusal 40) supports no-RAG vs RAG ablation across three models and regenerates with one command.
-- **Reproducible data pipeline.** Official sources → scrape → clean → chunk → vector store, all scripted and versioned.
-- **Lightweight deployment.** A single-process Streamlit app on the free tier; the vector store is restored from a committed tarball when missing.
+- Food chunks and guideline chunks are retrieved on separate paths with an equal quota, so the 325 food chunks cannot crowd out the guideline sections.
+- Every key claim carries a `[n]` reference to its source chunk, which makes an answer checkable line by line.
+- The NutriQA set holds 200 items (composition 60, guideline 50, special 50, refusal 40) and supports no-RAG vs RAG ablation across three models; one command rebuilds it.
+- The data pipeline runs from the official sources through scrape, clean and chunk to the vector store, all scripted and versioned. Deployment is a single Streamlit process on the free tier, and the vector store is restored from a committed tarball when missing.
 
 ## 📸 Preview
 
-| Chat · Chinese — every answer carries `[n]` citations | Chat · English — answers follow the UI language |
+| Chat · Chinese: every answer carries `[n]` citations | Chat · English: answers follow the UI language |
 |---|---|
 | <img src="assets/screenshots/screenshot-chat-zh.png" width="100%" alt="Chat - Chinese" /> | <img src="assets/screenshots/screenshot-chat-en.png" width="100%" alt="Chat - English" /> |
 
-| Evaluation page · Chinese UI — 160-item metrics and per-item coverage | Evaluation page · English UI |
+| Evaluation page · Chinese UI: 160-item metrics and per-item coverage | Evaluation page · English UI |
 |---|---|
 | <img src="assets/screenshots/screenshot-eval-zh.png" width="100%" alt="Evaluation page (Chinese UI)" /> | <img src="assets/screenshots/screenshot-eval-research-en.png" width="100%" alt="Evaluation page (English UI)" /> |
 
@@ -131,7 +130,7 @@ The research contribution here is the retrieval pipeline, citation grounding and
 <details>
 <summary><strong>Where does the data come from?</strong></summary>
 
-Official public sources only: the China Food Composition Tables (China CDC) and the 2022 Dietary Guidelines (Chinese Nutrition Society). Every processing step is scripted — see [`data/SOURCES.md`](data/SOURCES.md).
+Official public sources only: the China Food Composition Tables (China CDC) and the 2022 Dietary Guidelines (Chinese Nutrition Society). Every processing step is scripted; see [`data/SOURCES.md`](data/SOURCES.md).
 </details>
 
 <details>
@@ -165,7 +164,7 @@ Near zero: all heavy computation is on the API side, and the free Streamlit tier
 >
 > **DOI** [`10.21203/rs.3.rs-11565315/v1`](https://doi.org/10.21203/rs.3.rs-11565315/v1) · **PDF** [published version in this repository](docs/paper/NutriQA-paper-researchsquare-v1.pdf)
 
-The 200-item benchmark, evaluation scripts, figures and manuscripts all live here — [`docs/paper/`](docs/paper/) · [`docs/figures/`](docs/figures/) · [English source](docs/paper/NutriQA-paper.md) · [中文稿](docs/paper/NutriQA-paper-zh.md).
+The 200-item benchmark, evaluation scripts, figures and manuscripts all live here: [`docs/paper/`](docs/paper/) · [`docs/figures/`](docs/figures/) · [English source](docs/paper/NutriQA-paper.md) · [中文稿](docs/paper/NutriQA-paper-zh.md).
 
 ## 🏗️ Architecture
 
@@ -179,7 +178,7 @@ flowchart TD
 
 ## 📊 Evaluation
 
-**Current benchmark (NutriQA v1.0.0 baseline)** — 200 items (composition 60 / guideline 50 / special 50 / refusal 40), hybrid retrieval (BM25 char-bigram + vector RRF, `top_k=8`), KB = 344 chunks (325 foods + 19 guideline sections), three commercial models. All numbers are regenerated from `data/eval_report*.json` / `data/refusal_report*.json`.
+The current benchmark is NutriQA v1.0.0: 200 items (composition 60 / guideline 50 / special 50 / refusal 40), hybrid retrieval (BM25 char-bigram + vector RRF, `top_k=8`), KB of 344 chunks (325 foods + 19 guideline sections), three commercial models. All numbers are regenerated from `data/eval_report*.json` / `data/refusal_report*.json`.
 
 ### Generation evaluation (160 items)
 
@@ -205,7 +204,7 @@ flowchart TD
 ### Historical 50-case baseline
 
 <details>
-<summary>Superseded by the v1.0.0 benchmark — retained for the research record</summary>
+<summary>Superseded by the v1.0.0 benchmark, kept for the research record</summary>
 
 Offline evaluation on 50 hand-verified cases (20 composition / 15 guideline / 15 special; gold answers are real CSV values or verbatim guideline text), qwen-plus, 100 LLM calls:
 
@@ -216,7 +215,7 @@ Offline evaluation on 50 hand-verified cases (20 composition / 15 guideline / 15
 | Citation rate | 100% (50/50) |
 | Gold-info coverage, no-RAG → RAG | 88% → 100% |
 
-Refusal evaluation: 10 out-of-scope questions — RAG 100% (10/10), bare LLM 0% (0/10), bare LLM with a "refuse" instruction 80% (8/10).
+Refusal evaluation: 10 out-of-scope questions, RAG 100% (10/10), bare LLM 0% (0/10), bare LLM with a "refuse" instruction 80% (8/10).
 
 Hyper-parameter sweep: 9 configurations (`top_k` ∈ {3, 5, 8} × threshold ∈ {0.2, 0.35, 0.5}); `top_k=5` with no threshold was the best setting on this subset, while the v1.0.0 benchmark uses hybrid retrieval at `top_k=8`.
 
@@ -241,7 +240,7 @@ Full provenance, scraping scripts and rebuild instructions: [`data/SOURCES.md`](
 
 > Zhao, Y. (2026). *NutriQA: A Traceable RAG Question-Answering Benchmark and Empirical Study on Official Chinese Nutrition Data*. Research Square. DOI: [10.21203/rs.3.rs-11565315/v1](https://doi.org/10.21203/rs.3.rs-11565315/v1) · CC BY 4.0
 
-Machine-readable: [`CITATION.cff`](CITATION.cff). Reproduce with `git checkout v1.0.1` — data, code, evidence, figures and paper files are pinned at that tag.
+Machine-readable: [`CITATION.cff`](CITATION.cff). Reproduce with `git checkout v1.0.1`; data, code, evidence, figures and paper files are pinned at that tag.
 
 ## ⚠️ Disclaimer
 
@@ -249,4 +248,4 @@ Research and educational demonstration only. Not medical advice. For health conc
 
 ## 📄 License
 
-Code and data in this repository are [MIT](LICENSE); the preprint and its figures are CC BY 4.0 — consistent with the MetaNutri ecosystem.
+Code and data in this repository are [MIT](LICENSE); the preprint and its figures are CC BY 4.0, consistent with the MetaNutri ecosystem.

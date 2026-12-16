@@ -6,7 +6,7 @@
 
 # 🥗 Nutri-RAG
 
-**基于检索增强生成（RAG）的健康饮食问答** —— MetaNutri 生态中的独立研究仓库。
+**基于检索增强生成（RAG）的健康饮食问答**，MetaNutri 生态中的独立研究仓库。
 
 [![DOI](https://img.shields.io/badge/DOI-10.21203%2Frs.3.rs--11565315%2Fv1-0ea5e9?style=for-the-badge)](https://doi.org/10.21203/rs.3.rs-11565315/v1)
 [![Online Demo](https://img.shields.io/badge/Streamlit-Online%20Demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://metanutri-ai-rag-question-answering.streamlit.app/)
@@ -18,23 +18,22 @@
 
 </div>
 
-**Nutri-RAG** 基于中国官方营养数据回答健康饮食问题：*《中国食物成分表》*（325 种食物 × 32 项营养）与 *《中国居民膳食指南（2022）》*（8 条准则 + 准则六详细实践）——共 **344 个知识切片**。这里也是 **NutriQA** 基准（200 道可溯源题目、三个商用模型）的诞生地。
+**Nutri-RAG** 用中国官方营养数据回答健康饮食问题：*《中国食物成分表》*（325 种食物 × 32 项营养）与 *《中国居民膳食指南（2022）》*（8 条准则及准则六的实践细节），合计 344 个知识切片。**NutriQA** 基准（200 道可溯源题目、三个商用模型）也是在这里做出来的。
 
 ## ✨ 核心亮点
 
-- **双路均衡检索。** 食物切片与指南切片分路检索、配额相等，指南建议不会被 325 个食物切片挤掉。
-- **引用可溯源。** 每个关键结论都带 `[n]` 引用，指向来源切片，答案可逐条核查。
-- **真基准，而非演示。** NutriQA 200 题（成分 60 / 指南 50 / 特殊 50 / 拒答 40），支持三个模型的 no-RAG vs RAG 消融，一条命令即可重新生成。
-- **可复现的数据管线。** 官方来源 → 抓取 → 清洗 → 切片 → 向量库，全流程脚本化并纳入版本控制。
-- **轻量部署。** 单进程 Streamlit 应用可跑在免费层；向量库缺失时从仓库内压缩包自动恢复。
+- 食物切片与指南切片分路检索、配额相等，325 个食物切片不会把指南建议挤出去。
+- 每个关键结论都带 `[n]` 引用，指向来源切片，答案可以逐条核查。
+- NutriQA 共 200 题（成分 60、指南 50、特殊 50、拒答 40），支持三个模型的 no-RAG vs RAG 消融，一条命令即可重建。
+- 数据管线从官方来源一路走到向量库：抓取、清洗、切片、入库，全程脚本化并纳入版本控制。部署是单进程 Streamlit，跑在免费层；向量库缺失时从仓库内压缩包自动恢复。
 
 ## 📸 效果预览
 
-| 对话 · 中文——每个答案都带 `[n]` 引用 | 对话 · 英文——答案跟随界面语言 |
+| 对话 · 中文：每个答案都带 `[n]` 引用 | 对话 · 英文：答案跟随界面语言 |
 |---|---|
 | <img src="assets/screenshots/screenshot-chat-zh.png" width="100%" alt="中文对话" /> | <img src="assets/screenshots/screenshot-chat-en.png" width="100%" alt="英文对话" /> |
 
-| 评测页 · 中文界面——160 题指标与逐题覆盖 | 评测页 · 英文界面 |
+| 评测页 · 中文界面：160 题指标与逐题覆盖 | 评测页 · 英文界面 |
 |---|---|
 | <img src="assets/screenshots/screenshot-eval-zh.png" width="100%" alt="评测页（中文界面）" /> | <img src="assets/screenshots/screenshot-eval-research-en.png" width="100%" alt="评测页（英文界面）" /> |
 
@@ -131,7 +130,7 @@ streamlit run app.py
 <details>
 <summary><strong>数据来自哪里？</strong></summary>
 
-仅使用官方公开来源：中国疾控中心《中国食物成分表》与中国营养学会《中国居民膳食指南（2022）》。每一步处理都已脚本化——见 [`data/SOURCES.md`](data/SOURCES.md)。
+仅使用官方公开来源：中国疾控中心《中国食物成分表》与中国营养学会《中国居民膳食指南（2022）》。每一步处理都已脚本化；见 [`data/SOURCES.md`](data/SOURCES.md)。
 </details>
 
 <details>
@@ -165,7 +164,7 @@ streamlit run app.py
 >
 > **DOI** [`10.21203/rs.3.rs-11565315/v1`](https://doi.org/10.21203/rs.3.rs-11565315/v1) · **PDF** [仓库内正式版](docs/paper/NutriQA-paper-researchsquare-v1.pdf)
 
-200 题基准、评测脚本、图表与稿件都在本仓库——[`docs/paper/`](docs/paper/) · [`docs/figures/`](docs/figures/) · [英文源稿](docs/paper/NutriQA-paper.md) · [中文稿](docs/paper/NutriQA-paper-zh.md)。
+200 题基准、评测脚本、图表与稿件都在本仓库：[`docs/paper/`](docs/paper/) · [`docs/figures/`](docs/figures/) · [英文源稿](docs/paper/NutriQA-paper.md) · [中文稿](docs/paper/NutriQA-paper-zh.md)。
 
 ## 🏗️ 架构
 
@@ -179,7 +178,7 @@ flowchart TD
 
 ## 📊 评测结果
 
-**当前基准（NutriQA v1.0.0 基线）** —— 200 题（成分 60 / 指南 50 / 特殊 50 / 拒答 40），混合检索（BM25 字符 bigram + 向量 RRF，`top_k=8`），知识库 344 切片（325 食物 + 19 指南），三个商用模型。所有数字由 `data/eval_report*.json` / `data/refusal_report*.json` 重新生成。
+当前基准是 NutriQA v1.0.0：200 题（成分 60 / 指南 50 / 特殊 50 / 拒答 40），混合检索（BM25 字符 bigram + 向量 RRF，`top_k=8`），知识库 344 切片（325 食物 + 19 指南），三个商用模型。所有数字由 `data/eval_report*.json` / `data/refusal_report*.json` 重新生成。
 
 ### 生成评测（160 题）
 
@@ -205,7 +204,7 @@ flowchart TD
 ### 历史 50 题基线
 
 <details>
-<summary>已被 v1.0.0 基准取代——保留作为研究记录</summary>
+<summary>已被 v1.0.0 基准取代，保留作为研究记录</summary>
 
 50 道人工核验题（20 成分 / 15 指南 / 15 特殊；金标答案均为真实 CSV 数值或指南原文），qwen-plus，共 100 次 LLM 调用：
 
@@ -216,7 +215,7 @@ flowchart TD
 | 引用率 | 100%（50/50） |
 | 金标信息覆盖，no-RAG → RAG | 88% → 100% |
 
-拒答评测：10 道范围外问题——RAG 100%（10/10），裸模型 0%（0/10），带"拒答"指令的裸模型 80%（8/10）。
+拒答评测：10 道范围外问题，RAG 100%（10/10），裸模型 0%（0/10），带"拒答"指令的裸模型 80%（8/10）。
 
 超参数扫描：9 组配置（`top_k` ∈ {3, 5, 8} × 阈值 ∈ {0.2, 0.35, 0.5}）；该子集上 `top_k=5` 且不设阈值最佳，而 v1.0.0 基准使用 `top_k=8` 的混合检索。
 
@@ -241,7 +240,7 @@ flowchart TD
 
 > Zhao, Y. (2026). *NutriQA: A Traceable RAG Question-Answering Benchmark and Empirical Study on Official Chinese Nutrition Data*. Research Square. DOI: [10.21203/rs.3.rs-11565315/v1](https://doi.org/10.21203/rs.3.rs-11565315/v1) · CC BY 4.0
 
-机器可读：[`CITATION.cff`](CITATION.cff)。复现请 `git checkout v1.0.1`——数据、代码、证据、图表与论文文件均固定在该标签。
+机器可读：[`CITATION.cff`](CITATION.cff)。复现请 `git checkout v1.0.1`；数据、代码、证据、图表与论文文件均固定在该标签。
 
 ## ⚠️ 免责声明
 
@@ -249,4 +248,4 @@ flowchart TD
 
 ## 📄 开源协议
 
-本仓库代码与数据为 [MIT](LICENSE)；预印本及其图表为 CC BY 4.0——与 MetaNutri 生态保持一致。
+本仓库代码与数据为 [MIT](LICENSE)；预印本及其图表为 CC BY 4.0，与 MetaNutri 生态保持一致。

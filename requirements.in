@@ -1,0 +1,8 @@
+# Direct dependencies. Regenerate requirements.lock when these change:
+#   pip install --dry-run --ignore-installed --report report.json -r requirements.in
+streamlit==1.68.0
+chromadb==1.5.9
+openai==2.54.0
+python-dotenv==1.2.4
+pandas==2.3.3
+numpy==2.5.5

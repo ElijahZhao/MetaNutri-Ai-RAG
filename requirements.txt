@@ -1,6 +1,2 @@
-streamlit==1.68.0
-chromadb==1.5.9
-openai==2.54.0
-python-dotenv==1.2.4
-pandas==2.3.3
-numpy==2.5.5
+# Fully pinned deployment set generated from requirements.in (Python 3.12 / Linux).
+-r requirements.lock

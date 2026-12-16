@@ -9,7 +9,6 @@ Deploy:      Streamlit Community Cloud (set DASHSCOPE_API_KEY in secrets)
 import html
 import json
 import os
-import re
 import shutil
 import sys
 import tarfile
@@ -23,13 +22,6 @@ ROOT = Path(__file__).resolve().parent
 # script cannot drive unbounded paid embedding/LLM calls.
 MAX_QUESTION_CHARS = 200
 MAX_QUESTIONS_PER_SESSION = 20
-
-
-def _sanitize_markdown(text: str) -> str:
-    """Drop remote images/links so a crafted answer cannot phone home."""
-    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
-    text = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", text)
-    return text
 
 # 1) secrets -> env (for Streamlit Community Cloud)
 if os.environ.get("DASHSCOPE_API_KEY") is None:
@@ -54,6 +46,7 @@ sys.path.insert(0, str(ROOT))
 from src.config import TOP_K  # noqa: E402
 from src.generation import Generator, extract_citations  # noqa: E402
 from src.hybrid import HybridRetriever  # noqa: E402
+from src.safety import sanitize_markdown, sanitize_stream  # noqa: E402
 
 st.set_page_config(
     page_title="Nutri-RAG · 中文营养问答 Nutrition Q&A · MetaNutri",
@@ -822,8 +815,8 @@ def ask(question):
                 return
             # Count before the paid call so retries after a failure still count.
             st.session_state.question_count += 1
-            answer = _sanitize_markdown(
-                st.write_stream(
+            answer = st.write_stream(
+                sanitize_stream(
                     generator.answer_stream(question, hits, language=st.session_state.lang)
                 )
             )
@@ -862,7 +855,7 @@ if tab_now == "chat":
 
     for m in conv["messages"]:
         with st.chat_message(m["role"]):
-            st.markdown(_sanitize_markdown(m["content"]))
+            st.markdown(sanitize_markdown(m["content"]))
 
     _ncol = 4 if st.session_state.lang == "en" else 3
     for i in range(0, len(EXAMPLES), _ncol):

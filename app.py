@@ -17,6 +17,11 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 
+# Public demo guardrails: bound each request and each browser session so a
+# script cannot drive unbounded paid embedding/LLM calls.
+MAX_QUESTION_CHARS = 200
+MAX_QUESTIONS_PER_SESSION = 20
+
 # 1) secrets -> env (for Streamlit Community Cloud)
 if os.environ.get("DASHSCOPE_API_KEY") is None:
     try:
@@ -183,6 +188,9 @@ I18N = {
         "caption": "共 {} 条 · 检索命中 / 忠实度 / 引用率见上方指标卡（v1.0.0 基线 160 题）",
         "eval_missing": "评测报告缺失：未找到 data/eval_report.json",
         "err_api": "服务暂时不可用，请稍后重试；若持续失败请检查 API 配置。",
+        "err_too_long": "问题太长了，请控制在 {0} 个字符以内。",
+        "err_quota": "本次会话已达到 {0} 个问题的上限，请稍后再试。",
+        "err_no_hits": "没有检索到相关资料，请换一种问法。",
         "vis_title": "🧭 评测覆盖总览 · 160 题",
         "vis_norag": "无 RAG 覆盖 {0} · RAG 补齐 {1}",
         "vis_ok": "双覆盖（RAG + 无 RAG）",
@@ -377,6 +385,9 @@ I18N = {
         "caption": "{} rows · see metric cards above (v1.0.0 baseline: 160 items)",
         "eval_missing": "Evaluation report missing: data/eval_report.json not found",
         "err_api": "Service temporarily unavailable — please retry shortly; if it persists, check the API configuration.",
+        "err_too_long": "Question is too long — please keep it under {0} characters.",
+        "err_quota": "This session has reached its {0}-question limit. Please try again later.",
+        "err_no_hits": "No relevant material was retrieved. Please rephrase your question.",
         "vis_title": "🧭 Evaluation Coverage Overview · 160 items",
         "vis_norag": "No-RAG coverage {0} · RAG recovered {1}",
         "vis_ok": "Covered both ways (RAG + no-RAG)",
@@ -594,6 +605,8 @@ if "lang" not in st.session_state:
 if "conversations" not in st.session_state:
     st.session_state.conversations = {"conv_0": {"title": "", "messages": []}}
     st.session_state.current_conv = "conv_0"
+if "question_count" not in st.session_state:
+    st.session_state.question_count = 0
 
 L = I18N[st.session_state.lang]
 
@@ -760,6 +773,16 @@ EXAMPLES = L["examples"]
 
 
 def ask(question):
+    question = question.strip()
+    if not question:
+        return
+    if len(question) > MAX_QUESTION_CHARS:
+        st.warning(L["err_too_long"].format(MAX_QUESTION_CHARS))
+        return
+    if st.session_state.question_count >= MAX_QUESTIONS_PER_SESSION:
+        st.warning(L["err_quota"].format(MAX_QUESTIONS_PER_SESSION))
+        return
+
     conv = st.session_state.conversations[st.session_state.current_conv]
     conv["messages"].append({"role": "user", "content": question})
     if not conv["title"]:
@@ -770,6 +793,13 @@ def ask(question):
         try:
             with st.spinner(L["spinner"]):
                 hits = retriever.search(question, top_k=TOP_K)
+            if not hits:
+                msg = L["err_no_hits"]
+                st.warning(msg)
+                conv["messages"].append({"role": "assistant", "content": msg})
+                return
+            # Count before the paid call so retries after a failure still count.
+            st.session_state.question_count += 1
             answer = st.write_stream(
                 generator.answer_stream(question, hits, language=st.session_state.lang)
             )
@@ -817,7 +847,9 @@ if tab_now == "chat":
             if col.button(q, use_container_width=True):
                 ask(q)
 
-    if prompt := st.chat_input(L["input_ph"], key="main_chat_input"):
+    if prompt := st.chat_input(
+        L["input_ph"], key="main_chat_input", max_chars=MAX_QUESTION_CHARS
+    ):
         ask(prompt)
 
 elif tab_now == "about":

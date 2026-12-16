@@ -1,6 +1,6 @@
-streamlit>=1.30
-chromadb>=0.4
-openai>=1.0
-python-dotenv>=1.0
-pandas>=2.0
-numpy>=2.0
+streamlit>=1.30,<2
+chromadb>=0.4,<2
+openai>=1.0,<3
+python-dotenv>=1.0,<2
+pandas>=2.0,<3
+numpy>=2.0,<3

@@ -72,7 +72,7 @@ python3 src/kb.py --rebuild
 streamlit run app.py
 ```
 
-在 Streamlit Community Cloud 上，于 **Advanced settings → Secrets**（TOML 格式）设置 `DASHSCOPE_API_KEY`，示例见 `.streamlit/secrets.toml.example`。
+在 Streamlit Community Cloud 上，于 **Advanced settings → Secrets**（TOML 格式）设置 `DASHSCOPE_API_KEY`，示例见 `.streamlit/secrets.toml.example`。Python 版本由 `runtime.txt` 固定为 3.12。
 
 ## 📁 目录结构
 
@@ -87,7 +87,8 @@ streamlit run app.py
 │   ├── evaluation.py       # 160 题生成评测 + no-RAG vs RAG 消融
 │   ├── eval_refusal.py     # 40 题拒答评测
 │   ├── eval_sweep.py       # 超参数扫描（9 组）
-│   └── eval_hybrid.py      # 混合检索 vs 向量检索对比
+│   ├── eval_hybrid.py      # 混合检索 vs 向量检索对比
+│   └── safety.py           # 过滤输出中的 Markdown 图片与外链
 ├── data/
 │   ├── fetch_*.py          # 官方来源采集脚本
 │   ├── build_kb_texts.py   # 切片：325 食物 + 19 指南
@@ -98,7 +99,13 @@ streamlit run app.py
 │   ├── chroma_db.tar.gz    # 向量库备份（344 切片）
 │   └── SOURCES.md          # 来源登记
 ├── docs/                   # 论文、图表、基准规范、错误分析
-└── requirements.txt
+├── tests/                  # pytest：数据、检索、评测集、安全过滤
+├── .streamlit/             # 主题与 Secrets 模板
+├── requirements.in         # 直接依赖
+├── requirements.lock       # 全量固定版本（Python 3.12）
+├── requirements.txt        # 部署入口（-r requirements.lock）
+├── runtime.txt             # Streamlit Community Cloud 使用的 Python 3.12
+└── CITATION.cff
 ```
 
 ## 🛠️ 技术栈
@@ -106,8 +113,8 @@ streamlit run app.py
 | 组件 | 选型 |
 |---|---|
 | 语言 | Python 3.12 |
-| 演示界面 | Streamlit |
-| 向量库 | ChromaDB（嵌入式、文件存储） |
+| 演示界面 | Streamlit 1.68.0 |
+| 向量库 | ChromaDB 1.5.9（嵌入式、文件存储） |
 | 向量模型 | `text-embedding-v3`（阿里云百炼） |
 | 大模型 | `qwen-plus`（OpenAI 兼容端点） |
 | 检索 | BM25 字符 bigram + 向量，RRF 融合，`top_k=8` |
@@ -141,6 +148,7 @@ streamlit run app.py
 
 ## 📝 更新日志
 
+- **Unreleased** —— 输入上限 200 字、每会话 20 问、检索为空时直接返回、缺少 `DASHSCOPE_API_KEY` 时显式提示、流式回答中过滤 Markdown 图片与外链。依赖在 `requirements.lock` 中全量固定（102 个包），Python 3.12。
 - **v0.7** —— 发表：NutriQA 预印本上线 Research Square（DOI `10.21203/rs.3.rs-11565315/v1`，CC BY 4.0）；`docs/paper/` 加入正式版 PDF；新增 `CITATION.cff`；标签 `v1.0.1` 固定数据、代码、证据、图表与论文文件。
 - **v0.6** —— 作品集与健壮性：叙事指南、中英评测截图、发表机会备忘、可读的 API 失败处理。
 - **v0.5** —— 界面与国际化：完整英文界面、流式回答、暖色主题、评测面板、8 道英文示例题。

@@ -72,7 +72,7 @@ python3 src/kb.py --rebuild
 streamlit run app.py
 ```
 
-On Streamlit Community Cloud, set `DASHSCOPE_API_KEY` under **Advanced settings → Secrets** (TOML), as shown in `.streamlit/secrets.toml.example`.
+On Streamlit Community Cloud, set `DASHSCOPE_API_KEY` under **Advanced settings → Secrets** (TOML), as shown in `.streamlit/secrets.toml.example`. Python 3.12 is pinned in `runtime.txt`.
 
 ## 📁 Project structure
 
@@ -87,7 +87,8 @@ On Streamlit Community Cloud, set `DASHSCOPE_API_KEY` under **Advanced settings 
 │   ├── evaluation.py       # 160-item generation eval + no-RAG vs RAG ablation
 │   ├── eval_refusal.py     # 40-item refusal evaluation
 │   ├── eval_sweep.py       # hyper-parameter sweep (9 runs)
-│   └── eval_hybrid.py      # hybrid vs vector comparison
+│   ├── eval_hybrid.py      # hybrid vs vector comparison
+│   └── safety.py           # strips Markdown images / external links from output
 ├── data/
 │   ├── fetch_*.py          # official-source collection scripts
 │   ├── build_kb_texts.py   # chunking: 325 food + 19 guideline chunks
@@ -98,7 +99,13 @@ On Streamlit Community Cloud, set `DASHSCOPE_API_KEY` under **Advanced settings 
 │   ├── chroma_db.tar.gz    # vector store backup (344 chunks)
 │   └── SOURCES.md          # provenance registry
 ├── docs/                   # paper, figures, benchmark spec, error analysis
-└── requirements.txt
+├── tests/                  # pytest: data, retrieval, eval sets, safety
+├── .streamlit/             # theme + secrets template
+├── requirements.in         # top-level dependencies
+├── requirements.lock       # fully pinned transitive set (Python 3.12)
+├── requirements.txt        # deployment entry point (-r requirements.lock)
+├── runtime.txt             # Python 3.12 for Streamlit Community Cloud
+└── CITATION.cff
 ```
 
 ## 🛠️ Tech stack
@@ -106,8 +113,8 @@ On Streamlit Community Cloud, set `DASHSCOPE_API_KEY` under **Advanced settings 
 | Component | Choice |
 |---|---|
 | Language | Python 3.12 |
-| Demo UI | Streamlit |
-| Vector store | ChromaDB (embedded, file-based) |
+| Demo UI | Streamlit 1.68.0 |
+| Vector store | ChromaDB 1.5.9 (embedded, file-based) |
 | Embedding | `text-embedding-v3` (Alibaba DashScope) |
 | LLM | `qwen-plus` (OpenAI-compatible endpoint) |
 | Retrieval | BM25 char-bigram + vector, RRF fusion, `top_k=8` |
@@ -141,6 +148,7 @@ Near zero: all heavy computation is on the API side, and the free Streamlit tier
 
 ## 📝 Changelog
 
+- **Unreleased** — 200-character input cap, 20 questions per session, an early return when retrieval finds nothing, an explicit message when `DASHSCOPE_API_KEY` is missing, and filtering of Markdown images / external links in streamed answers. Dependencies are fully pinned in `requirements.lock` (102 packages) on Python 3.12.
 - **v0.7** — Publication: NutriQA preprint on Research Square (DOI `10.21203/rs.3.rs-11565315/v1`, CC BY 4.0); PDF added under `docs/paper/`; `CITATION.cff` added; tag `v1.0.1` pins data, code, evidence, figures and paper files.
 - **v0.6** — Portfolio and robustness: narrative guide, EN/ZH evaluation screenshots, publication memo, readable API-failure handling.
 - **v0.5** — UI and i18n: full English interface, streaming answers, warm theme, evaluation panel, 8 English example questions.

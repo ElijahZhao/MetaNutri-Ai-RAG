@@ -9,6 +9,8 @@ Deploy:      Streamlit Community Cloud (set DASHSCOPE_API_KEY in secrets)
 import html
 import json
 import os
+import re
+import shutil
 import sys
 import tarfile
 from pathlib import Path
@@ -22,6 +24,13 @@ ROOT = Path(__file__).resolve().parent
 MAX_QUESTION_CHARS = 200
 MAX_QUESTIONS_PER_SESSION = 20
 
+
+def _sanitize_markdown(text: str) -> str:
+    """Drop remote images/links so a crafted answer cannot phone home."""
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
+    text = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", text)
+    return text
+
 # 1) secrets -> env (for Streamlit Community Cloud)
 if os.environ.get("DASHSCOPE_API_KEY") is None:
     try:
@@ -32,7 +41,11 @@ if os.environ.get("DASHSCOPE_API_KEY") is None:
 
 # 2) restore vector store from tarball if missing (repo ignores chroma_db/)
 db_dir = ROOT / "data" / "chroma_db"
-if not db_dir.exists():
+if not (db_dir / "chroma.sqlite3").exists():
+    # A partially extracted directory would otherwise be treated as complete and
+    # make every chat page fail when Chroma opens it.
+    if db_dir.exists():
+        shutil.rmtree(db_dir, ignore_errors=True)
     with tarfile.open(ROOT / "data" / "chroma_db.tar.gz", "r:gz") as tf:
         tf.extractall(ROOT / "data", filter="data")  # reject unsafe tar members
 
@@ -605,6 +618,8 @@ if "lang" not in st.session_state:
 if "conversations" not in st.session_state:
     st.session_state.conversations = {"conv_0": {"title": "", "messages": []}}
     st.session_state.current_conv = "conv_0"
+if "conv_seq" not in st.session_state:
+    st.session_state.conv_seq = 1
 if "question_count" not in st.session_state:
     st.session_state.question_count = 0
 
@@ -669,7 +684,8 @@ with st.sidebar:
     cur = st.session_state.current_conv
 
     if st.button(L["new_conv"], use_container_width=True):
-        cid = f"conv_{len(convs)}"
+        cid = f"conv_{st.session_state.conv_seq}"
+        st.session_state.conv_seq += 1
         st.session_state.conversations[cid] = {"title": "", "messages": [], "pinned": False}
         st.session_state.current_conv = cid
         st.rerun()
@@ -766,6 +782,12 @@ st.session_state["tab"] = tab_now
 
 @st.cache_resource
 def load_engine():
+    if not os.environ.get("DASHSCOPE_API_KEY"):
+        st.error(
+            "未配置 DASHSCOPE_API_KEY，问答功能不可用。 / "
+            "DASHSCOPE_API_KEY is not configured; chat is unavailable."
+        )
+        st.stop()
     return HybridRetriever(top_k=TOP_K), Generator()
 
 
@@ -800,8 +822,10 @@ def ask(question):
                 return
             # Count before the paid call so retries after a failure still count.
             st.session_state.question_count += 1
-            answer = st.write_stream(
-                generator.answer_stream(question, hits, language=st.session_state.lang)
+            answer = _sanitize_markdown(
+                st.write_stream(
+                    generator.answer_stream(question, hits, language=st.session_state.lang)
+                )
             )
         except Exception as e:
             # API / network / quota failures: show a readable error instead of a crash page
@@ -838,7 +862,7 @@ if tab_now == "chat":
 
     for m in conv["messages"]:
         with st.chat_message(m["role"]):
-            st.markdown(m["content"])
+            st.markdown(_sanitize_markdown(m["content"]))
 
     _ncol = 4 if st.session_state.lang == "en" else 3
     for i in range(0, len(EXAMPLES), _ncol):

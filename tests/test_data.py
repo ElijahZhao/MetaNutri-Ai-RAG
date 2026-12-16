@@ -36,7 +36,7 @@ def test_vector_store_restored_and_count():
     db = DATA / "chroma_db"
     if not db.exists():
         with tarfile.open(DATA / "chroma_db.tar.gz", "r:gz") as tf:
-            tf.extractall(DATA)
+            tf.extractall(DATA, filter="data")
     assert db.exists()
     con = sqlite3.connect(db / "chroma.sqlite3")
     n = con.execute("SELECT COUNT(*) FROM embeddings").fetchone()[0]
